@@ -25,6 +25,8 @@ Thumbs.db
 # Build artifacts
 dist/
 build/
+runtime/
+*.tsbuildinfo
 
 # Node modules (will be installed in container)
 frontend/node_modules/
@@ -36,6 +38,9 @@ backend/vendor/
 # Test files
 *_test.go
 **/*.test.js
+frontend/src/**/__tests__/
+frontend/src/**/*.spec.ts
+frontend/src/**/*.test.ts
 coverage/
 .nyc_output/
 

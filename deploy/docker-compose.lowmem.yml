@@ -1,0 +1,17 @@
+# Low-memory source build override.
+#
+# Usage:
+#   cd deploy
+#   docker compose -f docker-compose.dev.yml -f docker-compose.lowmem.yml up -d --build
+#
+# Notes:
+#   - NODE_BUILD_MEMORY controls the frontend builder heap limit in MB.
+#   - COMPOSE_PARALLEL_LIMIT=1 keeps compose from building/running too many tasks at once.
+#     Set it in your shell before build if the server is very small:
+#       COMPOSE_PARALLEL_LIMIT=1 docker compose -f docker-compose.dev.yml -f docker-compose.lowmem.yml up -d --build
+
+services:
+  sub2api:
+    build:
+      args:
+        NODE_BUILD_MEMORY: ${NODE_BUILD_MEMORY:-1536}

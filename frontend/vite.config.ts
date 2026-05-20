@@ -43,7 +43,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       vue(),
-      checker({
+      mode === 'development' && checker({
         vueTsc: true
       }),
       injectPublicSettings(backendUrl)
@@ -61,10 +61,23 @@ export default defineConfig(({ mode }) => {
     __INTLIFY_JIT_COMPILATION__: true
   },
   build: {
+    target: 'es2020',
     outDir: '../backend/internal/web/dist',
     emptyOutDir: true,
+    cssCodeSplit: true,
+    minify: 'esbuild',
+    sourcemap: false,
+    reportCompressedSize: false,
+    chunkSizeWarningLimit: 1200,
+    modulePreload: {
+      polyfill: false
+    },
     rollupOptions: {
+      treeshake: {
+        preset: 'recommended'
+      },
       output: {
+        compact: true,
         /**
          * 手动分包配置
          * 分离第三方库并按功能合并应用代码，避免循环依赖
@@ -81,9 +94,9 @@ export default defineConfig(({ mode }) => {
               return 'vendor-vue'
             }
 
-            // UI 工具库（较大，单独分离）
-            if (id.includes('/@vueuse/') || id.includes('/xlsx/')) {
-              return 'vendor-ui'
+            // 国际化
+            if (id.includes('/vue-i18n/') || id.includes('/@intlify/')) {
+              return 'vendor-i18n'
             }
 
             // 图表库
@@ -91,9 +104,29 @@ export default defineConfig(({ mode }) => {
               return 'vendor-chart'
             }
 
-            // 国际化
-            if (id.includes('/vue-i18n/') || id.includes('/@intlify/')) {
-              return 'vendor-i18n'
+            // 支付 SDK 较大，按需路由加载时单独分包
+            if (id.includes('/@stripe/') || id.includes('/@airwallex/')) {
+              return 'vendor-payment'
+            }
+
+            // Markdown / 安全 HTML 处理
+            if (id.includes('/marked/') || id.includes('/dompurify/')) {
+              return 'vendor-markdown'
+            }
+
+            // 图标和表格导出体积较大，避免进入通用 vendor
+            if (id.includes('/@lobehub/') || id.includes('/xlsx/')) {
+              return 'vendor-heavy'
+            }
+
+            // 常用工具库
+            if (
+              id.includes('/@vueuse/') ||
+              id.includes('/axios/') ||
+              id.includes('/qrcode/') ||
+              id.includes('/file-saver/')
+            ) {
+              return 'vendor-utils'
             }
 
             // 其他小型第三方库合并

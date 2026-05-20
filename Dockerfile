@@ -17,6 +17,9 @@ ARG GOSUMDB=sum.golang.google.cn
 # Stage 1: Frontend Builder
 # -----------------------------------------------------------------------------
 FROM ${NODE_IMAGE} AS frontend-builder
+ARG NODE_BUILD_MEMORY=2048
+ENV NODE_OPTIONS=--max-old-space-size=${NODE_BUILD_MEMORY}
+ENV CI=true
 
 WORKDIR /app/frontend
 
@@ -29,7 +32,7 @@ RUN pnpm install --frozen-lockfile
 
 # Copy frontend source and build
 COPY frontend/ ./
-RUN pnpm run build
+RUN pnpm run build:docker
 
 # -----------------------------------------------------------------------------
 # Stage 2: Backend Builder
